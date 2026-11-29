@@ -119,6 +119,7 @@
                     .viewer-bar .viewer-title { flex: 1; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
                     .viewer-bar a, .viewer-bar button { font-size: .875rem; font-weight: 600; color: #854d0e; white-space: nowrap; }
                     .viewer-bar a:hover, .viewer-bar button:hover { text-decoration: underline; }
+                    #news-img { display: none; width: 100%; height: auto; max-height: 85vh; object-fit: contain; background: #f3f4f6; }
                     #news-frame { width: 100%; height: 75vh; min-height: 420px; border: 0; display: block; background: #f3f4f6; }
                     @media (max-width: 640px) {
                         .news-stage { height: 520px; }
@@ -131,14 +132,15 @@
                 </style>
                 <h2 class="text-3xl md:text-4xl font-bold text-center text-yellow-700 mb-8 md:mb-10">信息更新</h2>
                 <p class="text-gray-800 text-base md:text-lg leading-relaxed text-center mb-6">
-                    欢迎关注黄河艺术团最新动态和通知。点击任意一页即可在此页面内阅读 PDF 全文。
+                    欢迎关注黄河艺术团最新动态和通知。点击任意一条即可在此页面内阅读全文或查看大图。
                 </p>
 
                 <div id="news-show" class="news-show" role="region" aria-roledescription="carousel" aria-label="最新动态">
                     <div class="news-stage" id="news-stage">
-                        <!-- To add a story: put its PDF in ./news/ and add a new <a class="news-slide"> at the START of this list.
-                             The slide image is the PDF's first page, drawn automatically. To use your own image instead,
-                             add data-cover="./news/your-image.jpg" to the <a> tag. -->
+                        <!-- To add a story: add a new <a class="news-slide"> at the START of this list.
+                             href can be a PDF (the slide shows its first page) or an image .jpg/.jpeg/.png/.gif/.webp
+                             (the slide shows the whole image). To use a different picture as the slide for a PDF,
+                             add data-cover="./media/your-image.jpg" to the <a> tag. -->
                         <a class="news-slide" href="./media/26news.pdf" target="_blank" rel="noopener" data-title="致敬流淌在血脉中的民族天籁">
                             <span class="news-thumb"><span class="news-loading">加载中…</span></span>
                             <span class="news-caption">
@@ -152,15 +154,15 @@
                             <span class="news-caption">
                                 <span class="news-date">2026-11-20</span>
                                 <span class="news-title">大地飞歌 山海同频——致敬中国少数民族音乐专场音乐会</span>
-                                <span class="news-open">阅读全文 <i class="fas fa-arrow-right" aria-hidden="true"></i></span>
+                                <span class="news-open">查看大图 <i class="fas fa-arrow-right" aria-hidden="true"></i></span>
                             </span>
                         </a>
-                        <a class="news-slide" href="./news.png" target="_blank" rel="noopener" data-title="【示例】新闻标题四：请替换为实际新闻标题">
+                        <a class="news-slide" href="./news.png" target="_blank" rel="noopener" data-title="东京演出">
                             <span class="news-thumb"><span class="news-loading">加载中…</span></span>
                             <span class="news-caption">
                                 <span class="news-date">2024-04-02</span>
                                 <span class="news-title">东京演出</span>
-                                <span class="news-open">阅读全文 <i class="fas fa-arrow-right" aria-hidden="true"></i></span>
+                                <span class="news-open">查看大图 <i class="fas fa-arrow-right" aria-hidden="true"></i></span>
                             </span>
                         </a>
                         <div class="news-progress" id="news-progress"></div>
@@ -182,6 +184,7 @@
                         <button type="button" id="viewer-close" aria-label="关闭"><i class="fas fa-times"></i> 关闭</button>
                     </div>
                     <iframe id="news-frame" title="新闻 PDF"></iframe>
+                    <img id="news-img" alt="">
                 </div>
 
                 <!-- PDF.js: draws the first page of each PDF as the slide image -->
@@ -198,6 +201,9 @@
                         const playBtn = document.getElementById('news-play');
                         const viewer = document.getElementById('news-viewer');
                         const frame = document.getElementById('news-frame');
+                        const imgView = document.getElementById('news-img');
+                        const IMG_RE = /\.(jpe?g|png|gif|webp|avif)(\?.*)?$/i;
+                        function isImage(sl) { return IMG_RE.test(sl.getAttribute('href')); }
                         const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
                         let cur = 0, timer = null, userPaused = reduce, hover = false;
 
@@ -207,7 +213,7 @@
                         }
                         function fallback(sl) {
                             const t = sl.querySelector('.news-thumb');
-                            t.innerHTML = '<div class="news-fallback"><i class="fas fa-file-pdf"></i><span></span></div>';
+                            t.innerHTML = '<div class="news-fallback"><i class="fas ' + (isImage(sl) ? 'fa-image' : 'fa-file-pdf') + '"></i><span></span></div>';
                             t.querySelector('span').textContent = sl.dataset.title;
                         }
                         async function renderCover(sl) {
@@ -215,10 +221,10 @@
                             sl.dataset.rendered = '1';
                             const thumb = sl.querySelector('.news-thumb');
                             try {
-                                if (sl.dataset.cover) {
+                                if (sl.dataset.cover || isImage(sl)) {
                                     const img = new Image();
                                     img.alt = sl.dataset.title;
-                                    await new Promise(function (ok, bad) { img.onload = ok; img.onerror = bad; img.src = sl.dataset.cover; });
+                                    await new Promise(function (ok, bad) { img.onload = ok; img.onerror = bad; img.src = sl.dataset.cover || sl.getAttribute('href'); });
                                     thumb.innerHTML = ''; thumb.appendChild(img); return;
                                 }
                                 if (!window.pdfjsLib) throw new Error('pdf.js unavailable');
@@ -291,7 +297,7 @@
                         });
                         stage.addEventListener('pointercancel', function () { sx = null; });
 
-                        // Open PDF in place
+                        // Open PDF / image in place
                         slides.forEach(function (sl) {
                             sl.addEventListener('click', function (e) {
                                 e.preventDefault();
@@ -299,14 +305,20 @@
                                 const url = sl.getAttribute('href');
                                 document.getElementById('viewer-title').textContent = sl.dataset.title;
                                 document.getElementById('viewer-newtab').href = url;
-                                frame.src = url + '#view=FitH';
+                                if (isImage(sl)) {
+                                    frame.removeAttribute('src'); frame.style.display = 'none';
+                                    imgView.src = url; imgView.alt = sl.dataset.title; imgView.style.display = 'block';
+                                } else {
+                                    imgView.removeAttribute('src'); imgView.style.display = 'none';
+                                    frame.style.display = 'block'; frame.src = url + '#view=FitH';
+                                }
                                 viewer.classList.add('open');
                                 schedule(); // pauses while the viewer is open
                                 viewer.scrollIntoView({ behavior: 'smooth', block: 'start' });
                             });
                         });
                         document.getElementById('viewer-close').onclick = function () {
-                            viewer.classList.remove('open'); frame.removeAttribute('src'); schedule();
+                            viewer.classList.remove('open'); frame.removeAttribute('src'); imgView.removeAttribute('src'); schedule();
                             show.scrollIntoView({ behavior: 'smooth', block: 'center' });
                         };
 
