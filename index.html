@@ -48,38 +48,181 @@
             </div>
         </header>
 
-        <!-- Home/Hero Section -->
-        <section id="home" class="hero-section relative overflow-hidden bg-gradient-to-b from-amber-50 to-stone-100 pt-24 md:pt-28 pb-8 md:pb-10" style="min-height: auto;">
-            <div class="relative z-10 w-full max-w-5xl mx-auto px-3 md:pl-44 md:pr-8">
-                <h1 class="text-3xl md:text-4xl font-extrabold text-yellow-800 mb-5 md:mb-6 leading-tight text-center">
-                    黄河艺术团
-                    <span class="block text-base md:text-xl font-medium text-yellow-700/80 mt-2">
-                        (Yellow River Art Ensemble)
-                    </span>
-                </h1>
-                <div class="bg-white rounded-2xl shadow-lg ring-1 ring-yellow-100 p-4 md:p-6">
-                    <div class="flex flex-col sm:flex-row justify-center items-center gap-4 md:gap-8">
-                        <figure class="w-full sm:w-[38%] max-w-[280px] rounded-lg overflow-hidden shadow-md bg-stone-50">
-                            <a href="./media/20261120poster.JPG" target="_blank" rel="noopener">
-                                <img src="./media/20261120poster.JPG"
-                                     alt="大地飞歌 山海同频 — 黄河艺术团专场音乐会海报"
-                                     class="w-full h-auto object-contain max-h-[380px]">
-                            </a>
-                        </figure>
-                        <figure class="w-full sm:w-[38%] max-w-[280px] rounded-lg overflow-hidden shadow-md bg-stone-50">
-                            <a href="./media/20261120list.JPG" target="_blank" rel="noopener">
-                                <img src="./media/20261120list.JPG"
-                                     alt="致敬中国少数民族音乐专场演出节目单"
-                                     class="w-full h-auto object-contain max-h-[380px]">
-                            </a>
-                        </figure>
-                    </div>
-                </div>
-            </div>
-        </section>
-
         <!-- Main Content Wrapper (adjust padding-top to account for fixed header) -->
         <main class="flex-grow container mx-auto px-2 sm:px-4 py-4 md:py-6 mt-4"> <!-- Reduced vertical spacing -->
+
+            <!-- 信息更新 / News Section (slideshow + in-place PDF viewer) -->
+            <section id="info-update" class="mb-4 md:mb-6 p-4 md:p-6 card bg-blue-50 rounded-xl shadow-lg scroll-mt-20">
+                <style>
+                    .news-show { position: relative; max-width: 48rem; margin: 0 auto; }
+                    .news-stage { position: relative; height: 300px; border-radius: 1rem; overflow: hidden; touch-action: pan-y;
+                                  background: linear-gradient(135deg, #1d4ed8, #7c3aed); box-shadow: 0 4px 14px rgba(0,0,0,.2); }
+                    .news-slide { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+                                  gap: .6rem; padding: 1.5rem 3.5rem; text-align: center; color: #fff; text-decoration: none;
+                                  opacity: 0; visibility: hidden; transition: opacity .6s ease, visibility .6s; }
+                    .news-slide.on { opacity: 1; visibility: visible; }
+                    .news-icon { font-size: 2.25rem; color: #fecaca; }
+                    .news-date { font-size: .95rem; opacity: .85; font-variant-numeric: tabular-nums; letter-spacing: .05em; }
+                    .news-title { font-weight: 800; font-size: clamp(1.2rem, 3.2vw, 1.75rem); line-height: 1.5; }
+                    .news-open { margin-top: .5rem; padding: .45rem 1.1rem; border-radius: 999px; background: #fff; color: #1d4ed8; font-weight: 700; font-size: .95rem; }
+                    .news-slide:hover .news-open { background: #fde68a; color: #92400e; }
+                    .news-nav { position: absolute; top: 50%; transform: translateY(-50%); z-index: 3; width: 2.5rem; height: 2.5rem; border-radius: 999px;
+                                background: rgba(255,255,255,.9); color: #1d4ed8; box-shadow: 0 1px 6px rgba(0,0,0,.3); }
+                    .news-nav:hover { background: #fff; }
+                    .news-prev { left: .6rem; } .news-next { right: .6rem; }
+                    .news-bar { display: flex; align-items: center; justify-content: center; gap: 1rem; margin-top: .9rem; }
+                    .news-dots { display: flex; gap: .5rem; }
+                    .news-dots button { width: .65rem; height: .65rem; border-radius: 999px; background: #bfdbfe; padding: 0; transition: background .2s, transform .2s; }
+                    .news-dots button.on { background: #2563eb; transform: scale(1.3); }
+                    .news-count { font-size: .85rem; color: #1e3a8a; font-variant-numeric: tabular-nums; min-width: 3rem; text-align: center; }
+                    .news-play { color: #1d4ed8; font-size: .95rem; width: 2rem; }
+                    .news-progress { position: absolute; left: 0; bottom: 0; height: 4px; width: 0; background: rgba(255,255,255,.85); z-index: 3; }
+                    #news-viewer { display: none; margin-top: 1.25rem; background: #fff; border-radius: .9rem; overflow: hidden; box-shadow: 0 1px 6px rgba(0,0,0,.15); }
+                    #news-viewer.open { display: block; }
+                    .viewer-bar { display: flex; align-items: center; gap: .75rem; padding: .6rem 1rem; background: #dbeafe; color: #1e3a8a; }
+                    .viewer-bar .viewer-title { flex: 1; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+                    .viewer-bar a, .viewer-bar button { font-size: .875rem; font-weight: 600; color: #1d4ed8; white-space: nowrap; }
+                    #news-frame { width: 100%; height: 75vh; min-height: 420px; border: 0; display: block; background: #f3f4f6; }
+                    @media (max-width: 640px) { .news-stage { height: 340px; } .news-slide { padding: 1.5rem 3rem; } }
+                    @media (prefers-reduced-motion: reduce) { .news-slide { transition: none; } }
+                </style>
+                <h2 class="text-3xl md:text-4xl font-bold text-center text-blue-700 mb-4 md:mb-6">信息更新</h2>
+                <div class="text-gray-800 text-base md:text-lg leading-relaxed mb-6 text-center">
+                    欢迎关注黄河艺术团最新动态和通知。点击“阅读全文”即可在此页面内查看 PDF。
+                </div>
+
+                <div id="news-show" class="news-show" role="region" aria-roledescription="carousel" aria-label="最新动态">
+                    <div class="news-stage" id="news-stage">
+                        <!-- To add a story: put its PDF in ./news/ and add a new <a class="news-slide"> at the START of this list. -->
+                            <a class="news-slide" href="./media/26news.pdf" target="_blank" rel="noopener" data-title="致敬流淌在血脉中的民族天籁">
+                                <i class="fas fa-file-pdf news-icon" aria-hidden="true"></i>
+                                <span class="news-date">2026-11-29</span>
+                                <span class="news-title">致敬流淌在血脉中的民族天籁</span>
+                                <span class="news-open">阅读全文 <i class="fas fa-arrow-right" aria-hidden="true"></i></span>
+                            </a>
+                            <a class="news-slide" href="./media/20261120poster.jpg" target="_blank" rel="noopener" data-title="大地飞歌 山海同频——致敬中国少数民族音乐专场音乐会">
+                            <i class="fas fa-file-pdf news-icon" aria-hidden="true"></i>
+                            <span class="news-date">2026-11-20</span>
+                            <span class="news-title">大地飞歌 山海同频——致敬中国少数民族音乐专场音乐会</span>
+                            <span class="news-open">阅读全文 <i class="fas fa-arrow-right" aria-hidden="true"></i></span>
+                        </a>
+                        <a class="news-slide" href="./news.png" target="_blank" rel="noopener" data-title="东京">
+                            <i class="fas fa-file-pdf news-icon" aria-hidden="true"></i>
+                            <span class="news-date">2024-04-02</span>
+                            <span class="news-title">东京演出</span>
+                            <span class="news-open">阅读全文 <i class="fas fa-arrow-right" aria-hidden="true"></i></span>
+                        </a>
+                        <div class="news-progress" id="news-progress"></div>
+                        <button type="button" class="news-nav news-prev" aria-label="上一条"><i class="fas fa-chevron-left"></i></button>
+                        <button type="button" class="news-nav news-next" aria-label="下一条"><i class="fas fa-chevron-right"></i></button>
+                    </div>
+                    <div class="news-bar">
+                        <button type="button" class="news-play" id="news-play" aria-label="暂停"><i class="fas fa-pause"></i></button>
+                        <div class="news-dots" id="news-dots"></div>
+                        <span class="news-count" id="news-count"></span>
+                    </div>
+                </div>
+
+                <!-- In-place PDF viewer -->
+                <div id="news-viewer" class="max-w-4xl mx-auto" aria-live="polite">
+                    <div class="viewer-bar">
+                        <span class="viewer-title" id="viewer-title"></span>
+                        <a id="viewer-newtab" href="#" target="_blank" rel="noopener">新窗口打开</a>
+                        <button type="button" id="viewer-close" aria-label="关闭"><i class="fas fa-times"></i> 关闭</button>
+                    </div>
+                    <iframe id="news-frame" title="新闻 PDF"></iframe>
+                </div>
+
+                <script>
+                    (function () {
+                        const INTERVAL = 5000;
+                        const show = document.getElementById('news-show');
+                        const stage = document.getElementById('news-stage');
+                        const slides = Array.from(stage.querySelectorAll('.news-slide'));
+                        const dotsBox = document.getElementById('news-dots');
+                        const count = document.getElementById('news-count');
+                        const bar = document.getElementById('news-progress');
+                        const playBtn = document.getElementById('news-play');
+                        const viewer = document.getElementById('news-viewer');
+                        const frame = document.getElementById('news-frame');
+                        const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+                        let cur = 0, timer = null, started = 0, userPaused = reduce, hover = false;
+
+                        const dots = slides.map(function (_, i) {
+                            const b = document.createElement('button');
+                            b.type = 'button'; b.setAttribute('aria-label', '第 ' + (i + 1) + ' 条');
+                            b.onclick = function () { go(i); };
+                            dotsBox.appendChild(b); return b;
+                        });
+
+                        function paused() { return userPaused || hover || viewer.classList.contains('open'); }
+                        function restartBar() {
+                            bar.style.transition = 'none'; bar.style.width = '0';
+                            if (paused()) return;
+                            void bar.offsetWidth;
+                            bar.style.transition = 'width ' + INTERVAL + 'ms linear'; bar.style.width = '100%';
+                        }
+                        function schedule() {
+                            clearTimeout(timer); restartBar();
+                            if (!paused()) timer = setTimeout(function () { go(cur + 1); }, INTERVAL);
+                        }
+                        function go(i) {
+                            cur = (i + slides.length) % slides.length;
+                            slides.forEach(function (sl, k) { sl.classList.toggle('on', k === cur); sl.setAttribute('aria-hidden', k !== cur); sl.tabIndex = k === cur ? 0 : -1; });
+                            dots.forEach(function (d, k) { d.classList.toggle('on', k === cur); });
+                            count.textContent = (cur + 1) + ' / ' + slides.length;
+                            schedule();
+                        }
+                        function setPlayIcon() {
+                            playBtn.innerHTML = '<i class="fas fa-' + (userPaused ? 'play' : 'pause') + '"></i>';
+                            playBtn.setAttribute('aria-label', userPaused ? '播放' : '暂停');
+                        }
+                        playBtn.onclick = function () { userPaused = !userPaused; setPlayIcon(); schedule(); };
+                        show.querySelector('.news-prev').onclick = function () { go(cur - 1); };
+                        show.querySelector('.news-next').onclick = function () { go(cur + 1); };
+                        show.addEventListener('mouseenter', function () { hover = true; schedule(); });
+                        show.addEventListener('mouseleave', function () { hover = false; schedule(); });
+                        show.addEventListener('focusin', function () { hover = true; schedule(); });
+                        show.addEventListener('focusout', function () { hover = false; schedule(); });
+                        show.addEventListener('keydown', function (e) {
+                            if (e.key === 'ArrowLeft') go(cur - 1);
+                            if (e.key === 'ArrowRight') go(cur + 1);
+                        });
+
+                        // Swipe (touch / mouse / pen)
+                        let sx = null, swiped = false;
+                        stage.addEventListener('pointerdown', function (e) { sx = e.clientX; swiped = false; });
+                        stage.addEventListener('pointerup', function (e) {
+                            if (sx === null) return;
+                            const dx = e.clientX - sx; sx = null;
+                            if (Math.abs(dx) > 40) { swiped = true; go(cur + (dx < 0 ? 1 : -1)); }
+                        });
+                        stage.addEventListener('pointercancel', function () { sx = null; });
+
+                        // Open PDF in place
+                        slides.forEach(function (sl) {
+                            sl.addEventListener('click', function (e) {
+                                e.preventDefault();
+                                if (swiped) { swiped = false; return; }
+                                const url = sl.getAttribute('href');
+                                document.getElementById('viewer-title').textContent = sl.dataset.title;
+                                document.getElementById('viewer-newtab').href = url;
+                                frame.src = url + '#view=FitH';
+                                viewer.classList.add('open');
+                                schedule(); // pauses while viewer is open
+                                viewer.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                            });
+                        });
+                        document.getElementById('viewer-close').onclick = function () {
+                            viewer.classList.remove('open'); frame.removeAttribute('src'); schedule();
+                            show.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                        };
+
+                        setPlayIcon();
+                        go(0);
+                    })();
+                </script>
+            </section>
 
             <!-- About Us Section -->
             <section id="about" class="mb-4 md:mb-6 bg-white p-4 md:p-6 card flex flex-col md:flex-row items-center gap-6 md:gap-8">
@@ -220,65 +363,6 @@
                     <img src="https://placehold.co/500x400/988C4B/FFFFFF?text=演出照片+8" alt="演出照片 8" class="rounded-lg shadow-sm hover:shadow-md transition duration-300 ease-in-out cursor-pointer object-cover aspect-square">
                 </div>
             </section> -->
-
-            <!-- 信息更新 Section -->
-            <section id="info-update" class="mb-4 md:mb-6 p-4 md:p-6 card bg-blue-50 rounded-xl shadow-lg">
-                <h2 class="text-3xl md:text-4xl font-bold text-center text-blue-700 mb-8 md:mb-10">信息更新</h2>
-                <div class="text-gray-800 text-base md:text-lg leading-relaxed mb-6 text-center">
-                    欢迎关注黄河艺术团最新动态和通知。请及时查看本栏目获取最新活动、演出、团员信息等更新。
-                </div>
-                <div id="news-slideshow" class="relative max-w-2xl mx-auto">
-                    <!-- Slides -->
-                    <div class="news-slide block" style="opacity:1; transition:opacity 0.5s;">
-                        <img src="./news.png" alt="最新动态" class="rounded-lg shadow-md w-full max-w-4xl mb-4 mx-auto" style="height: auto; min-height: 320px;">
-                    </div>
-                    <!-- Controls -->
-                    <div class="flex justify-center space-x-3 mt-4">
-                        <button class="news-dot w-3 h-3 rounded-full bg-blue-400 opacity-80 focus:outline-none" data-index="0"></button>
-                        <button class="news-dot w-3 h-3 rounded-full bg-blue-200 opacity-50 focus:outline-none" data-index="1"></button>
-                        <button class="news-dot w-3 h-3 rounded-full bg-blue-200 opacity-50 focus:outline-none" data-index="2"></button>
-                    </div>
-                </div>
-                <script>
-                    (function() {
-                        const slides = document.querySelectorAll('#news-slideshow .news-slide');
-                        const dots = document.querySelectorAll('#news-slideshow .news-dot');
-                        let current = 0, timer;
-                        function showSlide(idx) {
-                            slides.forEach((slide, i) => {
-                                slide.style.opacity = (i === idx) ? '1' : '0';
-                                slide.style.pointerEvents = (i === idx) ? 'auto' : 'none';
-                            });
-                            dots.forEach((dot, i) => {
-                                dot.classList.toggle('bg-blue-400', i === idx);
-                                dot.classList.toggle('bg-blue-200', i !== idx);
-                                dot.style.opacity = (i === idx) ? '0.8' : '0.5';
-                            });
-                            current = idx;
-                        }
-                        dots.forEach(dot => {
-                            dot.onclick = () => {
-                                showSlide(Number(dot.dataset.index));
-                                resetAuto();
-                            };
-                        });
-                        function nextSlide() {
-                            showSlide((current + 1) % slides.length);
-                        }
-                        function startAuto() {
-                            timer = setInterval(nextSlide, 4000);
-                        }
-                        function resetAuto() {
-                            clearInterval(timer);
-                            startAuto();
-                        }
-                        showSlide(0);
-                        startAuto();
-                        document.getElementById('news-slideshow').onmouseenter = () => clearInterval(timer);
-                        document.getElementById('news-slideshow').onmouseleave = startAuto;
-                    })();
-                </script>
-            </section>
 
             <!-- Footer -->
             <footer class="bg-gray-800 text-white py-8 px-6 md:px-12 text-center text-sm md:text-base mt-auto">
