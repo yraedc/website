@@ -48,69 +48,120 @@
             </div>
         </header>
 
+        <!-- Home/Hero Section -->
+        <!-- <section id="home" class="hero-section relative overflow-hidden bg-gradient-to-b from-amber-50 to-stone-100 pt-24 md:pt-28 pb-8 md:pb-10" style="min-height: auto;">
+            <div class="relative z-10 w-full max-w-5xl mx-auto px-3 md:pl-44 md:pr-8">
+                <h1 class="text-3xl md:text-4xl font-extrabold text-yellow-800 mb-5 md:mb-6 leading-tight text-center">
+                    黄河艺术团
+                    <span class="block text-base md:text-xl font-medium text-yellow-700/80 mt-2">
+                        (Yellow River Art Ensemble)
+                    </span>
+                </h1>
+                <div class="bg-white rounded-2xl shadow-lg ring-1 ring-yellow-100 p-4 md:p-6">
+                    <div class="flex flex-col sm:flex-row justify-center items-center gap-4 md:gap-8">
+                        <figure class="w-full sm:w-[38%] max-w-[280px] rounded-lg overflow-hidden shadow-md bg-stone-50">
+                            <a href="./media/20261120poster.JPG" target="_blank" rel="noopener">
+                                <img src="./media/20261120poster.JPG"
+                                     alt="大地飞歌 山海同频 — 黄河艺术团专场音乐会海报"
+                                     class="w-full h-auto object-contain max-h-[380px]">
+                            </a>
+                        </figure>
+                        <figure class="w-full sm:w-[38%] max-w-[280px] rounded-lg overflow-hidden shadow-md bg-stone-50">
+                            <a href="./media/20261120list.JPG" target="_blank" rel="noopener">
+                                <img src="./media/20261120list.JPG"
+                                     alt="致敬中国少数民族音乐专场演出节目单"
+                                     class="w-full h-auto object-contain max-h-[380px]">
+                            </a>
+                        </figure>
+                    </div>
+                </div>
+            </div>
+        </section> -->
+
         <!-- Main Content Wrapper (adjust padding-top to account for fixed header) -->
         <main class="flex-grow container mx-auto px-2 sm:px-4 py-4 md:py-6 mt-4"> <!-- Reduced vertical spacing -->
 
-            <!-- 信息更新 / News Section (slideshow + in-place PDF viewer) -->
-            <section id="info-update" class="mb-4 md:mb-6 p-4 md:p-6 card bg-blue-50 rounded-xl shadow-lg scroll-mt-20">
+            <!-- 信息更新 / News Section (slideshow of PDF first pages + in-place viewer) -->
+            <section id="info-update" class="mb-4 md:mb-6 p-4 md:p-6 card bg-yellow-50 rounded-xl shadow-lg scroll-mt-20">
                 <style>
                     .news-show { position: relative; max-width: 48rem; margin: 0 auto; }
-                    .news-stage { position: relative; height: 300px; border-radius: 1rem; overflow: hidden; touch-action: pan-y;
-                                  background: linear-gradient(135deg, #1d4ed8, #7c3aed); box-shadow: 0 4px 14px rgba(0,0,0,.2); }
-                    .news-slide { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
-                                  gap: .6rem; padding: 1.5rem 3.5rem; text-align: center; color: #fff; text-decoration: none;
+                    .news-stage { position: relative; height: 560px; border-radius: .75rem; overflow: hidden; touch-action: pan-y;
+                                  background: #fff; box-shadow: 0 1px 6px rgba(0,0,0,.15); }
+                    .news-slide { position: absolute; inset: 0; display: flex; flex-direction: column; color: inherit; text-decoration: none;
                                   opacity: 0; visibility: hidden; transition: opacity .6s ease, visibility .6s; }
                     .news-slide.on { opacity: 1; visibility: visible; }
-                    .news-icon { font-size: 2.25rem; color: #fecaca; }
-                    .news-date { font-size: .95rem; opacity: .85; font-variant-numeric: tabular-nums; letter-spacing: .05em; }
-                    .news-title { font-weight: 800; font-size: clamp(1.2rem, 3.2vw, 1.75rem); line-height: 1.5; }
-                    .news-open { margin-top: .5rem; padding: .45rem 1.1rem; border-radius: 999px; background: #fff; color: #1d4ed8; font-weight: 700; font-size: .95rem; }
-                    .news-slide:hover .news-open { background: #fde68a; color: #92400e; }
-                    .news-nav { position: absolute; top: 50%; transform: translateY(-50%); z-index: 3; width: 2.5rem; height: 2.5rem; border-radius: 999px;
-                                background: rgba(255,255,255,.9); color: #1d4ed8; box-shadow: 0 1px 6px rgba(0,0,0,.3); }
-                    .news-nav:hover { background: #fff; }
+                    .news-thumb { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; padding: 1rem 3.5rem .5rem; background: #fefce8; }
+                    .news-thumb canvas, .news-thumb img { max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain;
+                                                          background: #fff; box-shadow: 0 2px 10px rgba(0,0,0,.25); border-radius: 2px; }
+                    .news-loading { color: #a16207; font-size: .95rem; }
+                    .news-fallback { display: flex; flex-direction: column; align-items: center; gap: .6rem; color: #a16207; text-align: center; }
+                    .news-fallback i { font-size: 3.5rem; }
+                    .news-fallback span { font-weight: 700; font-size: 1.15rem; line-height: 1.5; color: #854d0e; max-width: 28rem; }
+                    .news-caption { display: flex; align-items: center; gap: .9rem; padding: .8rem 1.25rem; background: #fff; border-top: 1px solid #fef08a; }
+                    .news-date { flex: none; font-size: .875rem; color: #a16207; font-weight: 600; font-variant-numeric: tabular-nums; }
+                    .news-title { flex: 1; font-weight: 600; color: #1f2937; line-height: 1.45; }
+                    .news-open { flex: none; padding: .35rem .9rem; border-radius: 999px; background: #ca8a04; color: #fff; font-size: .875rem; font-weight: 600; transition: background .2s; }
+                    .news-slide:hover .news-open { background: #a16207; }
+                    .news-nav { position: absolute; top: 40%; transform: translateY(-50%); z-index: 3; width: 2.5rem; height: 2.5rem; border-radius: 999px;
+                                background: rgba(255,255,255,.95); color: #a16207; box-shadow: 0 1px 6px rgba(0,0,0,.3); }
+                    .news-nav:hover { background: #fef9c3; }
                     .news-prev { left: .6rem; } .news-next { right: .6rem; }
+                    .news-progress { position: absolute; left: 0; bottom: 0; height: 4px; width: 0; background: #eab308; z-index: 3; }
                     .news-bar { display: flex; align-items: center; justify-content: center; gap: 1rem; margin-top: .9rem; }
                     .news-dots { display: flex; gap: .5rem; }
-                    .news-dots button { width: .65rem; height: .65rem; border-radius: 999px; background: #bfdbfe; padding: 0; transition: background .2s, transform .2s; }
-                    .news-dots button.on { background: #2563eb; transform: scale(1.3); }
-                    .news-count { font-size: .85rem; color: #1e3a8a; font-variant-numeric: tabular-nums; min-width: 3rem; text-align: center; }
-                    .news-play { color: #1d4ed8; font-size: .95rem; width: 2rem; }
-                    .news-progress { position: absolute; left: 0; bottom: 0; height: 4px; width: 0; background: rgba(255,255,255,.85); z-index: 3; }
-                    #news-viewer { display: none; margin-top: 1.25rem; background: #fff; border-radius: .9rem; overflow: hidden; box-shadow: 0 1px 6px rgba(0,0,0,.15); }
+                    .news-dots button { width: .65rem; height: .65rem; border-radius: 999px; background: #fde68a; padding: 0; transition: background .2s, transform .2s; }
+                    .news-dots button.on { background: #ca8a04; transform: scale(1.3); }
+                    .news-count { font-size: .85rem; color: #854d0e; font-variant-numeric: tabular-nums; min-width: 3rem; text-align: center; }
+                    .news-play { color: #a16207; font-size: .95rem; width: 2rem; }
+                    #news-viewer { display: none; margin-top: 1.25rem; background: #fff; border-radius: .75rem; overflow: hidden; box-shadow: 0 1px 6px rgba(0,0,0,.15); }
                     #news-viewer.open { display: block; }
-                    .viewer-bar { display: flex; align-items: center; gap: .75rem; padding: .6rem 1rem; background: #dbeafe; color: #1e3a8a; }
+                    .viewer-bar { display: flex; align-items: center; gap: .75rem; padding: .6rem 1rem; background: #fef9c3; color: #854d0e; }
                     .viewer-bar .viewer-title { flex: 1; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-                    .viewer-bar a, .viewer-bar button { font-size: .875rem; font-weight: 600; color: #1d4ed8; white-space: nowrap; }
+                    .viewer-bar a, .viewer-bar button { font-size: .875rem; font-weight: 600; color: #854d0e; white-space: nowrap; }
+                    .viewer-bar a:hover, .viewer-bar button:hover { text-decoration: underline; }
                     #news-frame { width: 100%; height: 75vh; min-height: 420px; border: 0; display: block; background: #f3f4f6; }
-                    @media (max-width: 640px) { .news-stage { height: 340px; } .news-slide { padding: 1.5rem 3rem; } }
+                    @media (max-width: 640px) {
+                        .news-stage { height: 520px; }
+                        .news-thumb { padding: .75rem 2.75rem .4rem; }
+                        .news-caption { flex-wrap: wrap; gap: .4rem .75rem; }
+                        .news-title { flex-basis: 100%; order: 3; }
+                        .news-open { margin-left: auto; }
+                    }
                     @media (prefers-reduced-motion: reduce) { .news-slide { transition: none; } }
                 </style>
-                <h2 class="text-3xl md:text-4xl font-bold text-center text-blue-700 mb-4 md:mb-6">信息更新</h2>
-                <div class="text-gray-800 text-base md:text-lg leading-relaxed mb-6 text-center">
-                    欢迎关注黄河艺术团最新动态和通知。点击“阅读全文”即可在此页面内查看 PDF。
-                </div>
+                <h2 class="text-3xl md:text-4xl font-bold text-center text-yellow-700 mb-8 md:mb-10">信息更新</h2>
+                <p class="text-gray-800 text-base md:text-lg leading-relaxed text-center mb-6">
+                    欢迎关注黄河艺术团最新动态和通知。点击任意一页即可在此页面内阅读 PDF 全文。
+                </p>
 
                 <div id="news-show" class="news-show" role="region" aria-roledescription="carousel" aria-label="最新动态">
                     <div class="news-stage" id="news-stage">
-                        <!-- To add a story: put its PDF in ./news/ and add a new <a class="news-slide"> at the START of this list. -->
-                            <a class="news-slide" href="./media/26news.pdf" target="_blank" rel="noopener" data-title="致敬流淌在血脉中的民族天籁">
-                                <i class="fas fa-file-pdf news-icon" aria-hidden="true"></i>
+                        <!-- To add a story: put its PDF in ./news/ and add a new <a class="news-slide"> at the START of this list.
+                             The slide image is the PDF's first page, drawn automatically. To use your own image instead,
+                             add data-cover="./news/your-image.jpg" to the <a> tag. -->
+                        <a class="news-slide" href="./media/26news.pdf" target="_blank" rel="noopener" data-title="致敬流淌在血脉中的民族天籁">
+                            <span class="news-thumb"><span class="news-loading">加载中…</span></span>
+                            <span class="news-caption">
                                 <span class="news-date">2026-11-29</span>
                                 <span class="news-title">致敬流淌在血脉中的民族天籁</span>
                                 <span class="news-open">阅读全文 <i class="fas fa-arrow-right" aria-hidden="true"></i></span>
-                            </a>
-                            <a class="news-slide" href="./media/20261120poster.jpg" target="_blank" rel="noopener" data-title="大地飞歌 山海同频——致敬中国少数民族音乐专场音乐会">
-                            <i class="fas fa-file-pdf news-icon" aria-hidden="true"></i>
-                            <span class="news-date">2026-11-20</span>
-                            <span class="news-title">大地飞歌 山海同频——致敬中国少数民族音乐专场音乐会</span>
-                            <span class="news-open">阅读全文 <i class="fas fa-arrow-right" aria-hidden="true"></i></span>
+                            </span>
                         </a>
-                        <a class="news-slide" href="./news.png" target="_blank" rel="noopener" data-title="东京">
-                            <i class="fas fa-file-pdf news-icon" aria-hidden="true"></i>
-                            <span class="news-date">2024-04-02</span>
-                            <span class="news-title">东京演出</span>
-                            <span class="news-open">阅读全文 <i class="fas fa-arrow-right" aria-hidden="true"></i></span>
+                        <a class="news-slide" href="./media/20261120poster.jpg" target="_blank" rel="noopener" data-title="大地飞歌 山海同频——致敬中国少数民族音乐专场音乐会">
+                            <span class="news-thumb"><span class="news-loading">加载中…</span></span>
+                            <span class="news-caption">
+                                <span class="news-date">2026-11-20</span>
+                                <span class="news-title">大地飞歌 山海同频——致敬中国少数民族音乐专场音乐会</span>
+                                <span class="news-open">阅读全文 <i class="fas fa-arrow-right" aria-hidden="true"></i></span>
+                            </span>
+                        </a>
+                        <a class="news-slide" href="./news.png" target="_blank" rel="noopener" data-title="【示例】新闻标题四：请替换为实际新闻标题">
+                            <span class="news-thumb"><span class="news-loading">加载中…</span></span>
+                            <span class="news-caption">
+                                <span class="news-date">2024-04-02</span>
+                                <span class="news-title">东京演出</span>
+                                <span class="news-open">阅读全文 <i class="fas fa-arrow-right" aria-hidden="true"></i></span>
+                            </span>
                         </a>
                         <div class="news-progress" id="news-progress"></div>
                         <button type="button" class="news-nav news-prev" aria-label="上一条"><i class="fas fa-chevron-left"></i></button>
@@ -133,9 +184,11 @@
                     <iframe id="news-frame" title="新闻 PDF"></iframe>
                 </div>
 
+                <!-- PDF.js: draws the first page of each PDF as the slide image -->
+                <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
                 <script>
                     (function () {
-                        const INTERVAL = 5000;
+                        const INTERVAL = 6000;
                         const show = document.getElementById('news-show');
                         const stage = document.getElementById('news-stage');
                         const slides = Array.from(stage.querySelectorAll('.news-slide'));
@@ -146,15 +199,52 @@
                         const viewer = document.getElementById('news-viewer');
                         const frame = document.getElementById('news-frame');
                         const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-                        let cur = 0, timer = null, started = 0, userPaused = reduce, hover = false;
+                        let cur = 0, timer = null, userPaused = reduce, hover = false;
 
+                        /* ---------- slide images ---------- */
+                        if (window.pdfjsLib) {
+                            pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+                        }
+                        function fallback(sl) {
+                            const t = sl.querySelector('.news-thumb');
+                            t.innerHTML = '<div class="news-fallback"><i class="fas fa-file-pdf"></i><span></span></div>';
+                            t.querySelector('span').textContent = sl.dataset.title;
+                        }
+                        async function renderCover(sl) {
+                            if (sl.dataset.rendered) return;
+                            sl.dataset.rendered = '1';
+                            const thumb = sl.querySelector('.news-thumb');
+                            try {
+                                if (sl.dataset.cover) {
+                                    const img = new Image();
+                                    img.alt = sl.dataset.title;
+                                    await new Promise(function (ok, bad) { img.onload = ok; img.onerror = bad; img.src = sl.dataset.cover; });
+                                    thumb.innerHTML = ''; thumb.appendChild(img); return;
+                                }
+                                if (!window.pdfjsLib) throw new Error('pdf.js unavailable');
+                                const pdf = await pdfjsLib.getDocument(sl.getAttribute('href')).promise;
+                                const page = await pdf.getPage(1);
+                                const base = page.getViewport({ scale: 1 });
+                                const dpr = Math.min(window.devicePixelRatio || 1, 2);
+                                const scale = Math.min(1000 / base.height, 1400 / base.width) * dpr;
+                                const vp = page.getViewport({ scale: scale });
+                                const canvas = document.createElement('canvas');
+                                canvas.width = Math.floor(vp.width); canvas.height = Math.floor(vp.height);
+                                await page.render({ canvasContext: canvas.getContext('2d'), viewport: vp }).promise;
+                                canvas.setAttribute('role', 'img'); canvas.setAttribute('aria-label', sl.dataset.title);
+                                thumb.innerHTML = ''; thumb.appendChild(canvas);
+                            } catch (err) {
+                                fallback(sl);
+                            }
+                        }
+
+                        /* ---------- slideshow ---------- */
                         const dots = slides.map(function (_, i) {
                             const b = document.createElement('button');
                             b.type = 'button'; b.setAttribute('aria-label', '第 ' + (i + 1) + ' 条');
                             b.onclick = function () { go(i); };
                             dotsBox.appendChild(b); return b;
                         });
-
                         function paused() { return userPaused || hover || viewer.classList.contains('open'); }
                         function restartBar() {
                             bar.style.transition = 'none'; bar.style.width = '0';
@@ -171,6 +261,8 @@
                             slides.forEach(function (sl, k) { sl.classList.toggle('on', k === cur); sl.setAttribute('aria-hidden', k !== cur); sl.tabIndex = k === cur ? 0 : -1; });
                             dots.forEach(function (d, k) { d.classList.toggle('on', k === cur); });
                             count.textContent = (cur + 1) + ' / ' + slides.length;
+                            renderCover(slides[cur]);
+                            renderCover(slides[(cur + 1) % slides.length]); // preload next
                             schedule();
                         }
                         function setPlayIcon() {
@@ -209,7 +301,7 @@
                                 document.getElementById('viewer-newtab').href = url;
                                 frame.src = url + '#view=FitH';
                                 viewer.classList.add('open');
-                                schedule(); // pauses while viewer is open
+                                schedule(); // pauses while the viewer is open
                                 viewer.scrollIntoView({ behavior: 'smooth', block: 'start' });
                             });
                         });
