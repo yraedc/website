@@ -1,3 +1,7 @@
+html {
+    scroll-padding-top: 8rem;
+}
+
 body {
     font-family: 'Microsoft YaHei', 'SimSun', 'SimHei', sans-serif;
     background-color: #f8f8f8;
